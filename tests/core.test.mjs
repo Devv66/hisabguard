@@ -212,5 +212,34 @@ test("word order variations still parse", () => {
   assert.equal(e2.total, 2800);
 });
 
+test("negative and zero-quantity entries are quarantined, never flipped positive", () => {
+  const s = freshWithStock();
+  const r = H.submit(s, "Ali ko 2 kilo cheeni udhaar -360");
+  assert.equal(r.status, "pending");
+  assert.ok(r.issues.some((i) => i.code === "negative_amount"));
+  assert.equal(s.customers["Ali"], undefined);
+  const r2 = H.submit(s, "Ali ko 0 kilo cheeni udhaar 360");
+  assert.equal(r2.status, "pending");
+  assert.ok(r2.issues.some((i) => i.code === "bad_quantity"));
+});
+
+test("unit mismatch records money without corrupting packet stock", () => {
+  const s = H.emptyState();
+  H.submit(s, "stock mein 10 packet mirch aayi 150 per packet");
+  const r = H.submit(s, "Ali ko 100 gram mirch udhaar 15");
+  assert.equal(r.status, "applied");
+  assert.ok(r.issues.some((i) => i.code === "unit_mismatch" && i.severity === "warning"));
+  assert.equal(s.inventory["mirch"].qty, 10);
+  assert.equal(s.customers["Ali"].balance, 15);
+});
+
+test("summary counts udhaar customers, not cash-only names", () => {
+  const s = H.emptyState();
+  H.seedDemo(s);
+  // Ali, Fatima and Bilal have udhaar; Ahmed is a cash sale only.
+  assert.equal(H.summary(s).customerCount, 3);
+  assert.equal(H.summary(s).outstanding, 860);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

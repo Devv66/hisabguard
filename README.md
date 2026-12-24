@@ -49,7 +49,7 @@ There is deliberately no language model deciding amounts. A model that guesses a
 
 ## Tech
 
-Plain HTML, CSS and JavaScript with zero dependencies. The engine (`core.js`) is framework-free and runs identically in the browser and in Node, which is how the 21 tests exercise the exact code the page uses. The catalog of 16 common shop items carries reference prices used only as a sanity warning, never to rewrite an amount.
+Plain HTML, CSS and JavaScript with zero dependencies. The engine (`core.js`) is framework-free and runs identically in the browser and in Node, which is how the 24 tests exercise the exact code the page uses. The catalog of 16 common shop items carries reference prices used only as a sanity warning, never to rewrite an amount.
 
 ## Honest limitations
 

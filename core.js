@@ -283,6 +283,23 @@
     } else if (entry.total <= 0) {
       add("bad_amount", "critical", "Amount must be greater than zero.");
     }
+    // A minus sign is stripped by normalization; never silently turn
+    // "-360" into a positive amount that touches a balance.
+    if (/-\s*\d/.test(entry.original || "")) {
+      add("negative_amount", "critical", "Negative amounts are not recorded. Write the amount without a minus sign.");
+    }
+    if (entry.qty !== null && entry.qty !== undefined && entry.qty <= 0 &&
+        entry.type !== "repayment" && entry.type !== "expense") {
+      add("bad_quantity", "critical", "Quantity must be greater than zero.");
+    }
+    // Selling in a different unit than the catalog tracks (for example
+    // grams of an item stocked by the packet) must not move packet stock.
+    const unitMismatch = entry.productId && entry.unit &&
+      catalogItem(entry.productId) && entry.unit !== catalogItem(entry.productId).unit;
+    if (unitMismatch) {
+      add("unit_mismatch", "warning",
+        `Unit differs from stock unit (${catalogItem(entry.productId).unit}). Recorded without changing stock.`);
+    }
     if ((entry.type === "credit_sale" || entry.type === "repayment") && !entry.customer) {
       add("missing_customer", "critical", "No customer name found for an udhaar or repayment entry.");
     }
@@ -308,7 +325,7 @@
         }
       }
     }
-    if ((entry.type === "credit_sale" || entry.type === "cash_sale") && entry.productId && entry.qty) {
+    if ((entry.type === "credit_sale" || entry.type === "cash_sale") && entry.productId && entry.qty && !unitMismatch) {
       const stock = state.inventory[entry.productId];
       const available = stock ? stock.qty : 0;
       if (entry.qty > available) {
@@ -349,6 +366,9 @@
       }
       return state.customers[name];
     };
+    // Stock only moves when the entry unit matches the catalog unit.
+    const refItem = entry.productId ? catalogItem(entry.productId) : null;
+    const stockOk = Boolean(entry.productId && entry.qty && (!refItem || entry.unit === refItem.unit));
     const ensureStock = (id, unit) => {
       if (!state.inventory[id]) state.inventory[id] = { qty: 0, unit: unit || "" };
       return state.inventory[id];
@@ -360,11 +380,11 @@
       c.creditTotal = round2(c.creditTotal + total);
       c.entries++;
       state.creditGiven = round2(state.creditGiven + total);
-      if (entry.productId && entry.qty) ensureStock(entry.productId, entry.unit).qty = round2(ensureStock(entry.productId, entry.unit).qty - entry.qty);
+      if (stockOk) ensureStock(entry.productId, entry.unit).qty = round2(ensureStock(entry.productId, entry.unit).qty - entry.qty);
     } else if (entry.type === "cash_sale") {
       state.cashIn = round2(state.cashIn + total);
       if (entry.customer) ensureCustomer(entry.customer).entries++;
-      if (entry.productId && entry.qty) {
+      if (stockOk) {
         const s = ensureStock(entry.productId, entry.unit);
         s.qty = round2(s.qty - entry.qty);
       }
@@ -377,7 +397,7 @@
       state.cashIn = round2(state.cashIn + total);
     } else if (entry.type === "stock_in") {
       state.cashOut = round2(state.cashOut + total);
-      if (entry.productId && entry.qty) {
+      if (stockOk) {
         const s = ensureStock(entry.productId, entry.unit);
         s.qty = round2(s.qty + entry.qty);
       }
@@ -450,7 +470,7 @@
       netCash: round2(state.cashIn - state.cashOut),
       creditGiven: state.creditGiven, repaid: state.repaid,
       expenses: state.expenses,
-      customerCount: Object.keys(state.customers).length,
+      customerCount: Object.values(state.customers).filter((c) => c.creditTotal > 0 || c.repaidTotal > 0).length,
       entryCount: state.entries.length,
       pendingCount: state.pending.length,
       lowStock

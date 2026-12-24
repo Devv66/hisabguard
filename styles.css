@@ -154,10 +154,17 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .topbar { padding: 16px; }
   .search { width: 100%; }
 }
+.tab-panel, #statementBody { overflow-x: auto; }
 @media (max-width: 520px) {
   .stats { grid-template-columns: 1fr; }
+  .layout { padding: 14px 12px 6px; }
+  .card { padding: 14px; }
+  .topbar { padding: 14px 12px; }
+  .brand h1 { font-size: 21px; }
+  .top-actions .btn { padding: 8px 10px; font-size: 13px; }
   table { font-size: 13px; }
   th, td { padding: 7px 6px; }
+  .pending-actions { flex-wrap: wrap; }
 }
 @media print {
   body * { visibility: hidden; }
