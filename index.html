@@ -3,126 +3,185 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HisabGuard - Roman Urdu Shop Ledger</title>
+<title>HisabGuard - Udhaar Khata Register</title>
 <meta name="description" content="Write shop entries the way you speak. HisabGuard understands Roman Urdu, Urdu and English, then checks every amount with deterministic accounting rules before it touches a balance.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-mark" aria-hidden="true">H</div>
-    <div>
-      <h1>HisabGuard</h1>
-      <p>Roman Urdu shop ledger with deterministic hisaab checks</p>
-    </div>
-  </div>
-  <div class="top-actions">
-    <button id="demoBtn" type="button" class="btn btn-ghost">Load demo data</button>
-    <button id="exportBtn" type="button" class="btn btn-ghost">Export CSV</button>
-    <button id="backupBtn" type="button" class="btn btn-ghost">Backup</button>
-    <button id="restoreBtn" type="button" class="btn btn-ghost">Restore</button>
-    <input id="restoreFile" type="file" accept="application/json" class="sr-only" aria-label="Restore backup file">
-    <button id="undoBtn" type="button" class="btn btn-ghost">Undo last entry</button>
-    <button id="clearBtn" type="button" class="btn btn-ghost btn-danger">Clear all</button>
-  </div>
-</header>
+<div class="register">
 
-<main class="layout">
-  <section class="stats" aria-label="Summary">
-    <div class="stat">
-      <span class="stat-label">Udhaar outstanding</span>
-      <strong id="statOutstanding">Rs 0</strong>
-      <span class="stat-sub" id="statCustomers">0 customers</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Cash in</span>
-      <strong id="statCashIn">Rs 0</strong>
-      <span class="stat-sub">cash sales and repayments</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Cash out</span>
-      <strong id="statCashOut">Rs 0</strong>
-      <span class="stat-sub" id="statNet">net Rs 0</span>
-    </div>
-    <div class="stat stat-alert">
-      <span class="stat-label">Needs review</span>
-      <strong id="statPending">0</strong>
-      <span class="stat-sub">held entries, balances untouched</span>
-    </div>
-  </section>
-
-  <div class="columns">
-    <div class="col-left">
-      <section class="card" aria-labelledby="entryHeading">
-        <h2 id="entryHeading">New entry</h2>
-        <p class="hint">Write it the way you would say it at the counter. Roman Urdu, Urdu script and English can be mixed in one line.</p>
-        <label class="sr-only" for="entryInput">Shop entry</label>
-        <textarea id="entryInput" rows="2" placeholder="Ali ko 2 kilo cheeni udhaar 360"></textarea>
-        <div class="examples" aria-label="Example entries">
-          <button type="button" class="chip">Ali ko 2 kilo cheeni udhaar 360</button>
-          <button type="button" class="chip">Fatima ne 540 wapas diye</button>
-          <button type="button" class="chip">stock mein 20 litre doodh aaya 170 per litre</button>
-          <button type="button" class="chip">Ahmed ko 1 packet chai cash 450</button>
-          <button type="button" class="chip">علی کو 2 کلو چینی ادھار 360</button>
-          <button type="button" class="chip">Bilal ko paanch kilo aata udhaar 700</button>
+  <!-- The cloth cover of the khata -->
+  <header class="cover">
+    <div class="cover-inner">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true"><span>H</span></div>
+        <div class="brand-text">
+          <p class="cover-kicker">Dukan ka khata &middot; Roz ka register</p>
+          <h1>HisabGuard</h1>
+          <p class="cover-sub">Udhaar likhein apni zuban mein &mdash; hisaab har raqam ki parakh karega</p>
         </div>
-        <div id="parsePreview" class="preview" aria-live="polite">
-          <span class="preview-empty">Start typing and the understood entry will appear here before you save it.</span>
-        </div>
-        <button id="recordBtn" type="button" class="btn btn-primary btn-block">Record entry</button>
-        <p id="resultMsg" class="result" aria-live="polite"></p>
-      </section>
-
-      <section class="card" id="reviewCard" aria-labelledby="reviewHeading">
-        <h2 id="reviewHeading">Needs review</h2>
-        <p class="hint">Entries that fail a hisaab check are held here. They do not change any balance or stock until you approve them.</p>
-        <div id="pendingList"><p class="empty">Nothing waiting. Every recorded entry passed its checks.</p></div>
-      </section>
-
-      <section class="card" aria-labelledby="howHeading">
-        <h2 id="howHeading">How the check works</h2>
-        <ol class="how">
-          <li><strong>Understand:</strong> a deterministic parser reads names, items, quantities and amounts in Roman Urdu, Urdu and English.</li>
-          <li><strong>Verify:</strong> quantity x rate must equal the total, stock must cover the sale, a repayment must not exceed what is owed, and duplicates are caught.</li>
-          <li><strong>Hold or apply:</strong> a failed check quarantines the entry for your decision. Nothing is silently corrected and no amount is invented.</li>
-        </ol>
-        <p class="hint">Works fully offline. Your data stays in this browser.</p>
-      </section>
+      </div>
+      <div class="cover-side">
+        <p class="folio">Register No. 1<br><span>Offline &middot; data isi browser mein</span></p>
+        <nav class="top-actions" aria-label="Register tools">
+          <button id="demoBtn" type="button" class="btn btn-cover">Demo khata kholein</button>
+          <button id="exportBtn" type="button" class="btn btn-cover">CSV nikalein</button>
+          <button id="backupBtn" type="button" class="btn btn-cover">Backup</button>
+          <button id="restoreBtn" type="button" class="btn btn-cover">Restore</button>
+          <input id="restoreFile" type="file" accept="application/json" class="sr-only" aria-label="Restore backup file">
+          <button id="undoBtn" type="button" class="btn btn-cover">Aakhri entry wapas</button>
+          <button id="clearBtn" type="button" class="btn btn-cover btn-cover-danger">Khata saaf karein</button>
+        </nav>
+      </div>
     </div>
+  </header>
 
-    <div class="col-right">
-      <section class="card" aria-labelledby="booksHeading">
-        <div class="books-head">
-          <h2 id="booksHeading">The books</h2>
-          <label class="search">
-            <span class="sr-only">Search entries and customers</span>
-            <input id="searchInput" type="search" placeholder="Search name or item">
-          </label>
-        </div>
-        <div class="tabs" role="tablist">
-          <button type="button" role="tab" class="tab active" data-tab="ledger" aria-selected="true">Ledger</button>
-          <button type="button" role="tab" class="tab" data-tab="customers" aria-selected="false">Customers</button>
-          <button type="button" role="tab" class="tab" data-tab="inventory" aria-selected="false">Inventory</button>
-        </div>
-        <div id="tabLedger" class="tab-panel"></div>
-        <div id="tabCustomers" class="tab-panel" hidden></div>
-        <div id="tabInventory" class="tab-panel" hidden></div>
-      </section>
+  <main class="pages">
 
-      <section class="card" id="statementCard" hidden aria-labelledby="statementHeading">
-        <div class="books-head">
-          <h2 id="statementHeading">Customer statement</h2>
-          <button id="printBtn" type="button" class="btn btn-ghost">Print</button>
+    <!-- Visible trust controls: what protects the money, stated up front -->
+    <section class="trust-strip" aria-label="Trust controls">
+      <div class="trust-item">
+        <span class="trust-seal" aria-hidden="true">1</span>
+        <p><strong>Deterministic hisaab</strong><span>Miqdar x rate, stock aur baqaya &mdash; har raqam usool se parakhi jati hai. Koi raqam khud se nahi banti.</span></p>
+      </div>
+      <div class="trust-item">
+        <span class="trust-seal" aria-hidden="true">2</span>
+        <p><strong>Fail entry ruk jati hai</strong><span>Parakh fail ho to entry &ldquo;Parakh mein ruki&rdquo; mein jati hai. Faislay tak baqaya aur stock nahi badalte.</span></p>
+      </div>
+      <div class="trust-item">
+        <span class="trust-seal" aria-hidden="true">3</span>
+        <p><strong>Khata aap ke paas</strong><span>Data isi browser mein, koi upload nahi. Backup aur CSV upar wale button se kabhi bhi nikalein.</span></p>
+      </div>
+    </section>
+
+    <!-- Day-book totals, ruled like the foot of a register page -->
+    <section class="totals" aria-label="Khata totals">
+      <div class="totals-head">
+        <h2>Jama kharch</h2>
+        <span>register ke kul hisaab</span>
+      </div>
+      <div class="totals-grid">
+        <div class="total total-due">
+          <span class="total-label">Baqaya udhaar</span>
+          <strong id="statOutstanding">Rs 0</strong>
+          <span class="total-sub" id="statCustomers">0 customers</span>
         </div>
-        <div id="statementBody"></div>
-      </section>
+        <div class="total">
+          <span class="total-label">Cash andar (Cr)</span>
+          <strong id="statCashIn">Rs 0</strong>
+          <span class="total-sub">naqad farokht aur wasooli</span>
+        </div>
+        <div class="total">
+          <span class="total-label">Cash bahar (Dr)</span>
+          <strong id="statCashOut">Rs 0</strong>
+          <span class="total-sub" id="statNet">net Rs 0</span>
+        </div>
+        <div class="total total-held">
+          <span class="total-label">Parakh mein ruki</span>
+          <strong id="statPending">0</strong>
+          <span class="total-sub">held entries, balances untouched</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="spread">
+      <!-- Left page: writing side -->
+      <div class="page page-left">
+        <section class="entry-block" aria-labelledby="entryHeading">
+          <div class="page-head">
+            <span class="page-no">Safha 1</span>
+            <h2 id="entryHeading">Nayi entry likhein</h2>
+          </div>
+          <p class="hint">Counter par jis tarah bolte hain, waisa hi likhein. Roman Urdu, Urdu script aur English ek hi satar mein chalegi.</p>
+          <label class="sr-only" for="entryInput">Shop entry</label>
+          <textarea id="entryInput" rows="2" placeholder="Ali ko 2 kilo cheeni udhaar 360"></textarea>
+          <div class="examples" aria-label="Example entries">
+            <span class="examples-label">Misaal:</span>
+            <button type="button" class="chip">Ali ko 2 kilo cheeni udhaar 360</button>
+            <button type="button" class="chip">Fatima ne 540 wapas diye</button>
+            <button type="button" class="chip">stock mein 20 litre doodh aaya 170 per litre</button>
+            <button type="button" class="chip">Ahmed ko 1 packet chai cash 450</button>
+            <button type="button" class="chip">علی کو 2 کلو چینی ادھار 360</button>
+            <button type="button" class="chip">Bilal ko paanch kilo aata udhaar 700</button>
+          </div>
+
+          <div class="parakh">
+            <span class="parakh-tag">Parakh</span>
+            <div id="parsePreview" class="preview" aria-live="polite">
+              <span class="preview-empty">Likhna shuru karein &mdash; jo samjha gaya, woh yahan darj hone se pehle nazar aayega.</span>
+            </div>
+          </div>
+
+          <button id="recordBtn" type="button" class="btn btn-record">Khate mein darj karein</button>
+          <p id="resultMsg" class="result" aria-live="polite"></p>
+        </section>
+
+        <section class="review-block" id="reviewCard" aria-labelledby="reviewHeading">
+          <div class="page-head">
+            <span class="page-no">Roki hui</span>
+            <h2 id="reviewHeading">Parakh mein ruki entries</h2>
+          </div>
+          <p class="hint">Jo entry hisaab ki parakh par poori na utre, woh yahan ruk jati hai. Aap ke faislay tak na baqaya badalta hai, na stock.</p>
+          <div id="pendingList"><p class="empty">Kuch ruka hua nahi. Har darj entry parakh se guzar chuki hai.</p></div>
+        </section>
+
+        <section class="how-block" aria-labelledby="howHeading">
+          <div class="page-head">
+            <span class="page-no">Usool</span>
+            <h2 id="howHeading">Parakh ka tareeqa</h2>
+          </div>
+          <ol class="how">
+            <li><strong>Samjho:</strong> ek deterministic parser naam, cheez, miqdar aur raqam Roman Urdu, Urdu aur English mein parhta hai.</li>
+            <li><strong>Parakho:</strong> miqdar x rate = kul raqam hona chahiye, stock farokht ke liye kaafi ho, wasooli baqaya se zyada na ho, aur dohri entry pakri jaye.</li>
+            <li><strong>Roko ya darj karo:</strong> parakh fail ho to entry aap ke faislay ke liye ruk jati hai. Kuch chupke se theek nahi hota, koi raqam khud se nahi banti.</li>
+          </ol>
+          <p class="hint">Poori tarah offline chalta hai. Aap ka khata isi browser mein rehta hai.</p>
+        </section>
+      </div>
+
+      <!-- Right page: the books -->
+      <div class="page page-right">
+        <section class="books-block" aria-labelledby="booksHeading">
+          <div class="page-head">
+            <span class="page-no">Safha 2</span>
+            <h2 id="booksHeading">Khata</h2>
+            <label class="search">
+              <span class="sr-only">Search entries and customers</span>
+              <input id="searchInput" type="search" placeholder="Naam ya cheez dhoondein">
+            </label>
+          </div>
+          <div class="index-tabs" role="tablist">
+            <button type="button" role="tab" class="tab active" data-tab="ledger" aria-selected="true">Roznamcha</button>
+            <button type="button" role="tab" class="tab" data-tab="customers" aria-selected="false">Gahak</button>
+            <button type="button" role="tab" class="tab" data-tab="inventory" aria-selected="false">Stock</button>
+          </div>
+          <div id="tabLedger" class="tab-panel"></div>
+          <div id="tabCustomers" class="tab-panel" hidden></div>
+          <div id="tabInventory" class="tab-panel" hidden></div>
+        </section>
+
+        <section class="statement-slip" id="statementCard" hidden aria-labelledby="statementHeading">
+          <div class="slip-head">
+            <div>
+              <p class="slip-kicker">HisabGuard &middot; Gahak ka hisaab</p>
+              <h2 id="statementHeading">Customer statement</h2>
+            </div>
+            <button id="printBtn" type="button" class="btn btn-slip">Print karein</button>
+          </div>
+          <div id="statementBody"></div>
+          <div class="slip-foot">
+            <span>Dukandar ke dastakhat</span>
+            <span class="sign-line" aria-hidden="true"></span>
+          </div>
+        </section>
+      </div>
     </div>
-  </div>
-</main>
+  </main>
 
-<footer class="footer">
-  <p>HisabGuard - built for small shops that keep udhaar in a copy. Language is understood by rules, money is checked by arithmetic.</p>
-</footer>
+  <footer class="colophon">
+    <p>HisabGuard &mdash; un chhoti dukanon ke liye jo udhaar copy par likhti hain. Zuban usoolon se samjhi jati hai, paisa hisaab se parakha jata hai.</p>
+  </footer>
+</div>
 
 <script src="core.js"></script>
 <script src="app.js"></script>

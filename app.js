@@ -3,12 +3,12 @@
   const H = window.HisabGuard;
   const STORAGE_KEY = "hisabguard-state-v1";
   const TYPE_LABELS = {
-    credit_sale: ["Udhaar", "badge-credit"],
-    cash_sale: ["Cash sale", "badge-cash"],
-    repayment: ["Repayment", "badge-repay"],
-    stock_in: ["Stock in", "badge-stock"],
-    expense: ["Expense", "badge-expense"],
-    unknown: ["Unknown", "badge-expense"]
+    credit_sale: ["Udhaar", "stamp-credit"],
+    cash_sale: ["Naqad", "stamp-cash"],
+    repayment: ["Wasooli", "stamp-repay"],
+    stock_in: ["Stock aaya", "stamp-stock"],
+    expense: ["Kharcha", "stamp-expense"],
+    unknown: ["Na-maloom", "stamp-expense"]
   };
 
   let state = load();
@@ -41,9 +41,14 @@
   function rs(n) {
     return "Rs " + Number(n || 0).toLocaleString("en-PK", { maximumFractionDigits: 2 });
   }
+  function tareekh(iso) {
+    const d = new Date(iso || "");
+    if (isNaN(d)) return "-";
+    return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+  }
   function badge(type) {
     const [label, cls] = TYPE_LABELS[type] || TYPE_LABELS.unknown;
-    return '<span class="badge ' + cls + '">' + label + "</span>";
+    return '<span class="stamp ' + cls + '">' + label + "</span>";
   }
 
   function describeEntry(e) {
@@ -63,7 +68,7 @@
     const text = entryInput.value.trim();
     const box = $("parsePreview");
     if (!text) {
-      box.innerHTML = '<span class="preview-empty">Start typing and the understood entry will appear here before you save it.</span>';
+      box.innerHTML = '<span class="preview-empty">Likhna shuru karein - jo samjha gaya, woh yahan darj hone se pehle nazar aayega.</span>';
       return;
     }
     const entry = H.parseEntry(text);
@@ -72,11 +77,14 @@
     let html = "<dl>" + describeEntry(entry)
       .map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd>").join("") + "</dl>";
     if (critical.length) {
-      html += '<p class="warn">This will be held for review: ' + esc(critical[0].message) + "</p>";
+      html += '<span class="verdict warn">Rukegi - parakh fail</span>' +
+        '<span class="verdict-note">' + esc(critical[0].message) + " Baqaya nahi badlega.</span>";
     } else if (issues.length) {
-      html += '<p class="warn">Warning: ' + esc(issues[0].message) + "</p>";
+      html += '<span class="verdict warn">Tanbeeh ke saath darj</span>' +
+        '<span class="verdict-note">' + esc(issues[0].message) + "</span>";
     } else {
-      html += '<p class="ok">All hisaab checks pass.</p>';
+      html += '<span class="verdict ok">Parakh pass</span>' +
+        '<span class="verdict-note">Miqdar, rate, stock aur baqaya - sab usool par poora.</span>';
     }
     box.innerHTML = html;
   }
@@ -94,16 +102,17 @@
   function renderPending() {
     const box = $("pendingList");
     if (!state.pending.length) {
-      box.innerHTML = '<p class="empty">Nothing waiting. Every recorded entry passed its checks.</p>';
+      box.innerHTML = '<p class="empty">Kuch ruka hua nahi. Har darj entry parakh se guzar chuki hai.</p>';
       return;
     }
     box.innerHTML = state.pending.map((p) =>
       '<div class="pending-item">' +
+        '<span class="pending-stamp">Ruki hui</span>' +
         '<p class="original">' + esc(p.entry.original) + "</p>" +
         "<ul>" + p.issues.map((i) => "<li>" + esc(i.message) + "</li>").join("") + "</ul>" +
         '<div class="pending-actions">' +
-          '<button type="button" class="btn btn-approve" data-approve="' + p.id + '">Approve and apply</button>' +
-          '<button type="button" class="btn btn-reject" data-reject="' + p.id + '">Reject</button>' +
+          '<button type="button" class="btn btn-approve" data-approve="' + p.id + '">Manzoor - darj karein</button>' +
+          '<button type="button" class="btn btn-reject" data-reject="' + p.id + '">Radd karein</button>' +
         "</div>" +
       "</div>"
     ).join("");
@@ -130,19 +139,27 @@
     const rows = [...state.entries].reverse()
       .filter((e) => matchesSearch([e.customer, e.productName, e.original, e.label].join(" ")));
     if (!rows.length) {
-      $("tabLedger").innerHTML = '<p class="empty">No entries yet. Record one on the left, or load the demo data.</p>';
+      $("tabLedger").innerHTML = '<p class="empty">Roznamcha khaali hai. Bayein safhay par pehli entry likhein, ya demo khata kholein.</p>';
       return;
     }
+    // Dr = maal ya cash bahar (udhaar, stock, kharcha); Cr = cash andar (naqad, wasooli)
+    const isDr = (e) => e.type === "credit_sale" || e.type === "stock_in" || e.type === "expense";
+    let drTotal = 0, crTotal = 0;
+    rows.forEach((e) => { if (isDr(e)) drTotal += e.total || 0; else crTotal += e.total || 0; });
     $("tabLedger").innerHTML =
-      "<table><thead><tr><th>Type</th><th>Who / what</th><th class=\"num\">Qty</th><th class=\"num\">Total</th></tr></thead><tbody>" +
+      "<table><thead><tr><th class=\"folio-no\">No.</th><th class=\"date-cell\">Tareekh</th><th>Tafseel</th>" +
+      "<th class=\"num\">Miqdar</th><th class=\"num\">Bahar (Dr)</th><th class=\"num\">Andar (Cr)</th></tr></thead><tbody>" +
       rows.map((e) =>
-        "<tr><td>" + badge(e.type) + "</td>" +
-        "<td><strong>" + esc(e.customer || e.productName || e.label || "-") + "</strong>" +
+        '<tr><td class="folio-no">' + esc(e.id) + '</td><td class="date-cell">' + tareekh(e.at) + "</td>" +
+        "<td>" + badge(e.type) + " <strong>" + esc(e.customer || e.productName || e.label || "-") + "</strong>" +
           (e.customer && e.productName ? " - " + esc(e.productName) : "") +
           '<div class="row-original">' + esc(e.original) + "</div></td>" +
         '<td class="num">' + (e.qty !== null && e.qty !== undefined && e.type !== "repayment" ? esc(e.qty + " " + (e.unit || "")) : "-") + "</td>" +
-        '<td class="num">' + rs(e.total) + "</td></tr>"
-      ).join("") + "</tbody></table>";
+        '<td class="num dr">' + (isDr(e) ? rs(e.total) : "-") + "</td>" +
+        '<td class="num cr">' + (isDr(e) ? "-" : rs(e.total)) + "</td></tr>"
+      ).join("") +
+      '</tbody><tfoot><tr><td colspan="4">Kul (jo nazar aa raha hai)</td>' +
+      '<td class="num dr">' + rs(drTotal) + '</td><td class="num cr">' + rs(crTotal) + "</td></tr></tfoot></table>";
   }
 
   function renderCustomers() {
@@ -150,18 +167,21 @@
       .filter((n) => matchesSearch(n))
       .sort((a, b) => state.customers[b].balance - state.customers[a].balance);
     if (!names.length) {
-      $("tabCustomers").innerHTML = '<p class="empty">No customers yet. Udhaar entries create customers automatically.</p>';
+      $("tabCustomers").innerHTML = '<p class="empty">Abhi koi gahak nahi. Udhaar entry se gahak khud ban jata hai.</p>';
       return;
     }
+    let due = 0;
+    names.forEach((n) => { due += state.customers[n].balance; });
     $("tabCustomers").innerHTML =
-      "<table><thead><tr><th>Customer</th><th class=\"num\">Udhaar given</th><th class=\"num\">Repaid</th><th class=\"num\">Balance</th></tr></thead><tbody>" +
+      "<table><thead><tr><th>Gahak</th><th class=\"num\">Udhaar diya (Dr)</th><th class=\"num\">Wasool (Cr)</th><th class=\"num\">Baqaya</th></tr></thead><tbody>" +
       names.map((n) => {
         const c = state.customers[n];
         return '<tr><td><button type="button" class="customer-link" data-customer="' + esc(n) + '">' + esc(n) + "</button></td>" +
-          '<td class="num">' + rs(c.creditTotal) + '</td><td class="num">' + rs(c.repaidTotal) + "</td>" +
-          '<td class="num"><strong>' + rs(c.balance) + "</strong></td></tr>";
-      }).join("") + "</tbody></table>" +
-      '<p class="hint" style="margin-top:10px">Select a customer to see and print their statement.</p>';
+          '<td class="num dr">' + rs(c.creditTotal) + '</td><td class="num cr">' + rs(c.repaidTotal) + "</td>" +
+          '<td class="num baqaya">' + rs(c.balance) + (c.balance > 0 ? " Dr" : "") + "</td></tr>";
+      }).join("") +
+      '</tbody><tfoot><tr><td colspan="3">Kul baqaya udhaar</td><td class="num">' + rs(due) + "</td></tr></tfoot></table>" +
+      '<p class="hint" style="margin-top:10px">Gahak ke naam par click karein - us ka hisaab (statement) neeche khul jayega, print ke liye tayyar.</p>';
     $("tabCustomers").querySelectorAll("[data-customer]").forEach((btn) =>
       btn.addEventListener("click", () => { statementCustomer = btn.dataset.customer; renderStatement(); }));
   }
@@ -171,17 +191,17 @@
       .filter((id) => matchesSearch((H.catalogItem(id) || {}).name || id))
       .sort();
     if (!ids.length) {
-      $("tabInventory").innerHTML = '<p class="empty">No stock recorded yet. Try: stock mein 50 kilo cheeni aayi 170 per kilo</p>';
+      $("tabInventory").innerHTML = '<p class="empty">Stock darj nahi. Misaal: stock mein 50 kilo cheeni aayi 170 per kilo</p>';
       return;
     }
     $("tabInventory").innerHTML =
-      "<table><thead><tr><th>Item</th><th class=\"num\">In stock</th><th>Status</th></tr></thead><tbody>" +
+      "<table><thead><tr><th>Cheez</th><th class=\"num\">Baqaya stock</th><th>Halat</th></tr></thead><tbody>" +
       ids.map((id) => {
         const s = state.inventory[id];
         const item = H.catalogItem(id);
         const low = s.qty <= 2;
-        return "<tr><td>" + esc(item ? item.name : id) + '</td><td class="num">' + esc(s.qty + " " + s.unit) + "</td>" +
-          "<td>" + (low ? '<span class="low">Low - reorder</span>' : "OK") + "</td></tr>";
+        return "<tr><td><strong>" + esc(item ? item.name : id) + '</strong></td><td class="num baqaya">' + esc(s.qty + " " + s.unit) + "</td>" +
+          "<td>" + (low ? '<span class="low">Kam hai - mangwayein</span>' : '<span class="stock-ok">Theek hai</span>') + "</td></tr>";
       }).join("") + "</tbody></table>";
   }
 
@@ -190,17 +210,28 @@
     if (!statementCustomer || !state.customers[statementCustomer]) { card.hidden = true; return; }
     const st = H.customerStatement(state, statementCustomer);
     card.hidden = false;
-    $("statementHeading").textContent = "Statement - " + st.name;
+    $("statementHeading").textContent = st.name + " - hisaab";
+    let running = 0;
+    const bodyRows = st.rows.map((e) => {
+      const dr = e.type === "credit_sale";
+      running += dr ? (e.total || 0) : -(e.total || 0);
+      return '<tr><td class="date-cell">' + tareekh(e.at) + "</td><td>" + badge(e.type) + " " + esc(e.original) + "</td>" +
+        '<td class="num dr">' + (dr ? rs(e.total) : "-") + "</td>" +
+        '<td class="num cr">' + (dr ? "-" : rs(e.total)) + "</td>" +
+        '<td class="num baqaya">' + rs(running) + "</td></tr>";
+    }).join("");
     $("statementBody").innerHTML =
       '<div class="statement-totals">' +
-        "<span>Udhaar given <strong>" + rs(st.creditTotal) + "</strong></span>" +
-        "<span>Repaid <strong>" + rs(st.repaidTotal) + "</strong></span>" +
-        "<span>Balance owed <strong>" + rs(st.balance) + "</strong></span>" +
+        "<span>Udhaar diya <strong>" + rs(st.creditTotal) + "</strong></span>" +
+        "<span>Wasool <strong>" + rs(st.repaidTotal) + "</strong></span>" +
+        '<span class="due">Baqaya dena hai <strong>' + rs(st.balance) + "</strong></span>" +
       "</div>" +
-      "<table><thead><tr><th>Type</th><th>Entry</th><th class=\"num\">Amount</th></tr></thead><tbody>" +
-      st.rows.map((e) =>
-        "<tr><td>" + badge(e.type) + '</td><td>' + esc(e.original) + '</td><td class="num">' + rs(e.total) + "</td></tr>"
-      ).join("") + "</tbody></table>";
+      "<table><thead><tr><th class=\"date-cell\">Tareekh</th><th>Tafseel</th><th class=\"num\">Udhaar (Dr)</th>" +
+      "<th class=\"num\">Wasooli (Cr)</th><th class=\"num\">Baqaya</th></tr></thead><tbody>" +
+      bodyRows +
+      '</tbody><tfoot><tr><td colspan="2">Kul</td><td class="num dr">' + rs(st.creditTotal) +
+      '</td><td class="num cr">' + rs(st.repaidTotal) + '</td><td class="num">' + rs(st.balance) +
+      "</td></tr></tfoot></table>";
     card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
