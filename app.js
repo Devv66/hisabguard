@@ -91,13 +91,116 @@
 
   function renderStats() {
     const s = H.summary(state);
-    $("statOutstanding").textContent = rs(s.outstanding);
+    tweenRs($("statOutstanding"), s.outstanding);
     $("statCustomers").textContent = s.customerCount + (s.customerCount === 1 ? " customer" : " customers");
-    $("statCashIn").textContent = rs(s.cashIn);
-    $("statCashOut").textContent = rs(s.cashOut);
+    tweenRs($("statCashIn"), s.cashIn);
+    tweenRs($("statCashOut"), s.cashOut);
     $("statNet").textContent = "net " + rs(s.netCash) + " - expenses " + rs(s.expenses);
     $("statPending").textContent = String(s.pendingCount);
   }
+
+
+  /* ---------- Khata graph: animated, from the same entries ---------- */
+  const REDUCED = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function tweenRs(el, to) {
+    if (!el) return;
+    const from = Number(el.dataset.value || 0);
+    el.dataset.value = to;
+    if (REDUCED || from === to) { el.textContent = rs(to); return; }
+    const start = performance.now(), span = 700;
+    function step(now) {
+      const t = Math.min(1, (now - start) / span);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = rs(Math.round(from + (to - from) * eased));
+      if (t < 1 && Number(el.dataset.value) === to) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function dayKey(date) {
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") +
+      "-" + String(date.getDate()).padStart(2, "0");
+  }
+  let cashSignature = "";
+  function renderGraph() {
+    const chart = $("cashChart");
+    if (!chart) return;
+    const now = new Date();
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      days.push({ key: dayKey(d), label: i === 0 ? "Aaj"
+        : d.toLocaleDateString("en-GB", { weekday: "short" }), inAmt: 0, outAmt: 0 });
+    }
+    const byKey = {};
+    days.forEach((d) => { byKey[d.key] = d; });
+    let todayEntries = 0;
+    state.entries.forEach((e) => {
+      const key = dayKey(new Date(e.at));
+      if (key === days[6].key) todayEntries++;
+      const day = byKey[key];
+      if (!day) return;
+      if (e.type === "cash_sale" || e.type === "repayment") day.inAmt += e.total || 0;
+      if (e.type === "stock_in" || e.type === "expense") day.outAmt += e.total || 0;
+    });
+    $("todayCount").textContent = String(todayEntries);
+
+    const signature = days.map((d) => d.inAmt + "/" + d.outAmt).join(",");
+    if (signature !== cashSignature) {
+      cashSignature = signature;
+      const max = Math.max.apply(null,
+        days.flatMap((d) => [d.inAmt, d.outAmt]).concat([1]));
+      chart.innerHTML = days.map((d) =>
+        '<div class="cash-col">' +
+        '<div class="cash-bars">' +
+        '<span class="cash-bar bar-in" title="Cash andar ' + rs(d.inAmt) +
+        '" style="height:' + Math.max(2, Math.round(d.inAmt / max * 100)) + '%"></span>' +
+        '<span class="cash-bar bar-out" title="Cash bahar ' + rs(d.outAmt) +
+        '" style="height:' + Math.max(2, Math.round(d.outAmt / max * 100)) + '%"></span>' +
+        '</div><span class="cash-day">' + esc(d.label) + "</span></div>"
+      ).join("");
+    }
+
+    const sum = H.summary(state);
+    const pct = sum.creditGiven > 0
+      ? Math.min(100, Math.round(sum.repaid / sum.creditGiven * 100)) : 0;
+    const ring = $("recoveryRing");
+    const circumference = 2 * Math.PI * 52;
+    ring.style.strokeDasharray = circumference.toFixed(1);
+    ring.style.strokeDashoffset = (circumference * (1 - pct / 100)).toFixed(1);
+    $("recoveryPct").textContent = pct + "%";
+    $("recoveryNote").textContent = sum.creditGiven > 0
+      ? rs(sum.repaid) + " wapas aaya, kul " + rs(sum.creditGiven) +
+        " udhaar mein se. Baqaya " + rs(sum.outstanding) + "."
+      : "Abhi udhaar darj nahi hua.";
+
+    const due = Object.keys(state.customers)
+      .filter((n) => state.customers[n].balance > 0)
+      .sort((a, b) => state.customers[b].balance - state.customers[a].balance)
+      .slice(0, 5);
+    const top = $("topDue");
+    if (!due.length) {
+      top.innerHTML = '<p class="empty">Kisi ka baqaya nahi. Khata saaf hai.</p>';
+    } else {
+      const maxDue = state.customers[due[0]].balance;
+      top.innerHTML = due.map((n) =>
+        '<div class="due-row"><span class="due-name">' + esc(n) + "</span>" +
+        '<span class="due-track"><span class="due-fill" data-w="' +
+        Math.round(state.customers[n].balance / maxDue * 100) +
+        '"></span></span><strong>' + rs(state.customers[n].balance) +
+        "</strong></div>").join("");
+      requestAnimationFrame(() => {
+        top.querySelectorAll(".due-fill").forEach((f) => {
+          f.style.width = f.dataset.w + "%";
+        });
+      });
+    }
+  }
+  function tickGraphClock() {
+    const el = $("graphClock");
+    if (el) el.textContent = new Date().toLocaleTimeString("en-GB");
+  }
+  setInterval(tickGraphClock, 1000);
 
   function renderPending() {
     const box = $("pendingList");
@@ -236,7 +339,7 @@
   }
 
   function renderAll() {
-    renderStats(); renderPending(); renderLedger(); renderCustomers(); renderInventory();
+    renderStats(); renderGraph(); renderPending(); renderLedger(); renderCustomers(); renderInventory();
     renderStatement(); renderPreview();
   }
 
@@ -339,4 +442,5 @@
   $("printBtn").addEventListener("click", () => window.print());
 
   renderAll();
+  tickGraphClock();
 })();

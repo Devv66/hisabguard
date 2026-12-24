@@ -84,6 +84,46 @@
       </div>
     </section>
 
+    <!-- Khata graph: the register drawn, from the same entries -->
+    <section class="graph-page" aria-label="Khata graph">
+      <div class="totals-head">
+        <h2>Khata graph</h2>
+        <span>pichle 7 din &middot; <span id="graphClock">--:--:--</span> &middot;
+          aaj <strong id="todayCount">0</strong> entries</span>
+      </div>
+      <div class="graph-grid">
+        <div class="graph-card">
+          <p class="graph-title">Cash andar / cash bahar, roz</p>
+          <div class="graph-legend">
+            <span><span class="ink-dot ink-in"></span>Cash andar (naqad + wasooli)</span>
+            <span><span class="ink-dot ink-out"></span>Cash bahar (stock + kharcha)</span>
+          </div>
+          <div class="cash-chart" id="cashChart" role="img"
+               aria-label="Bar chart of cash in and cash out for each of the last seven days"></div>
+          <p class="graph-note">Har bar asal entries ki tareekh se banta hai. Entry darj karte hi graph badal jata hai.</p>
+        </div>
+        <div class="graph-card recovery-card">
+          <p class="graph-title">Wasooli ki sharah</p>
+          <div class="recovery-wrap">
+            <svg class="recovery-ring" viewBox="0 0 120 120" role="img" aria-label="Repayment recovery ring">
+              <circle class="recovery-track" cx="60" cy="60" r="52"></circle>
+              <circle class="recovery-fill" id="recoveryRing" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <div class="recovery-centre">
+              <p class="recovery-pct" id="recoveryPct">0%</p>
+              <p class="recovery-label">udhaar wapas</p>
+            </div>
+          </div>
+          <p class="graph-note" id="recoveryNote">Abhi udhaar darj nahi hua.</p>
+        </div>
+        <div class="graph-card">
+          <p class="graph-title">Sab se zyada baqaya</p>
+          <div id="topDue"></div>
+          <p class="graph-note">Gahak ke naam par Safha 2 mein click karein, us ka poora hisaab khul jayega.</p>
+        </div>
+      </div>
+    </section>
+
     <div class="spread">
       <!-- Left page: writing side -->
       <div class="page page-left">

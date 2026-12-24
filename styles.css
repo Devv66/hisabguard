@@ -417,3 +417,105 @@ tfoot td {
   }
   #printBtn { display: none; }
 }
+
+/* ---------- Khata graph: ink bars on ruled paper ---------- */
+.graph-page {
+  margin-top: 18px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(154, 167, 177, .28) 31px 32px),
+    var(--paper);
+  border: 1px solid #d8cdb0;
+  border-radius: 4px;
+  box-shadow: 0 14px 34px rgba(58, 38, 20, .18);
+  padding: 18px 22px 20px;
+  position: relative;
+}
+.graph-page::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 34px;
+  border-left: 2px solid rgba(192, 86, 74, .55);
+}
+.graph-grid {
+  display: grid; grid-template-columns: 1.5fr 0.85fr 1.1fr; gap: 18px;
+  position: relative;
+}
+.graph-card {
+  background: rgba(255, 253, 246, .88);
+  border: 1px solid #ddd2b4; border-radius: 6px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 18px rgba(58, 38, 20, .10);
+}
+.graph-title {
+  margin: 0 0 10px; font-family: var(--serif); font-size: 17px; font-weight: bold;
+}
+.graph-note { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+.graph-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-soft); margin-bottom: 8px; }
+.ink-dot { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; }
+.ink-in { background: var(--green-ink); }
+.ink-out { background: var(--red-ink); }
+.cash-chart {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end;
+}
+.cash-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cash-bars {
+  width: 100%; height: 150px; display: flex; align-items: flex-end;
+  justify-content: center; gap: 4px;
+  border-bottom: 3px double var(--ink-soft);
+}
+.cash-bar {
+  display: block; width: 42%; max-width: 22px; border-radius: 3px 3px 0 0;
+  transform-origin: bottom;
+  animation: ink-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bar-in { background: linear-gradient(180deg, #2c7a4b, var(--green-ink)); }
+.bar-out { background: linear-gradient(180deg, #c0564a, var(--red-ink)); }
+@keyframes ink-rise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.cash-day { font-size: 12px; color: var(--muted); font-weight: 600; }
+.recovery-card { text-align: center; }
+.recovery-card .graph-title { text-align: left; }
+.recovery-wrap { position: relative; width: 150px; margin: 2px auto 0; }
+.recovery-ring { width: 150px; height: 150px; transform: rotate(-90deg); }
+.recovery-track { fill: none; stroke: #e3d9bd; stroke-width: 11; }
+.recovery-fill {
+  fill: none; stroke: var(--green-ink); stroke-width: 11; stroke-linecap: round;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.recovery-centre {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; pointer-events: none;
+}
+.recovery-pct {
+  margin: 0; font-family: var(--serif); font-size: 36px; font-weight: bold;
+  color: var(--green-ink); line-height: 1; font-variant-numeric: tabular-nums;
+}
+.recovery-label { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
+.due-row {
+  display: grid; grid-template-columns: 92px 1fr auto; align-items: center;
+  gap: 10px; padding: 7px 0; border-bottom: 1px dashed #ddd2b4; font-size: 14px;
+}
+.due-row:last-child { border-bottom: none; }
+.due-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.due-track {
+  height: 16px; background: var(--paper-deep); border: 1px solid #ddd2b4;
+  border-radius: 3px; overflow: hidden;
+}
+.due-fill {
+  display: block; height: 100%; width: 0;
+  background: repeating-linear-gradient(45deg, var(--red-ink) 0 8px, #b04a3e 8px 16px);
+  transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.due-row strong { font-variant-numeric: tabular-nums; color: var(--red-ink); }
+.total strong { font-variant-numeric: tabular-nums; }
+@media (max-width: 980px) {
+  .graph-grid { grid-template-columns: 1fr; }
+  .graph-page::before { left: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cash-bar { animation: none; }
+  .due-fill, .recovery-fill { transition: none; }
+}
+@media print {
+  .graph-page { display: none; }
+}
