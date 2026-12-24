@@ -49,14 +49,20 @@ There is deliberately no language model deciding amounts. A model that guesses a
 
 ## Motion design
 
-The register behaves like a real book on a desk. The cloth cover tilts in 3D
-under the cursor with travelling gold-foil light and stacked page edges, trust
-seals stamp onto the page, total slips and graph cards lift like paper,
-sections turn in like register pages, the open spread shifts gently with
-scroll, and the held-entry count stamps when it changes. It is a separate
-decorative layer (`motion.css` / `motion.js`) that never touches ledger state,
-uses transform/opacity only, and stands down for `prefers-reduced-motion`,
-coarse pointers and small screens.
+The register behaves like a real book on a living desk. The cloth cover
+opens in 3D with letter-by-letter gold foil, a parakh coin stands on it
+that you can drag to spin with inertia, ink dust and ledger glyphs drift
+behind ruled pages and scatter from the cursor, a spring ink-nib cursor
+leaves a drying ink trail, desk clicks stamp a PARAKH seal, scroll turns
+sections in like register pages while a giant KHATA folio and ghost page
+numbers slide at depth, the two-page spread opens at its spine, paper
+slips and graph cards float and tilt toward the hand, buttons are
+magnetic, and real money movement stamps totals, bursts ink and cascades
+ledger rows. It is a separate decorative layer (`motion.css` /
+`motion.js`) driven by one spring-physics loop that never touches ledger
+state, uses transform/opacity only, caps device pixel ratio, pauses when
+the tab is hidden, auto-degrades on slow devices, and stands down for
+`prefers-reduced-motion`, coarse pointers and small screens.
 
 ## Tech
 
