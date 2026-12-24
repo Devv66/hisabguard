@@ -551,7 +551,7 @@
     var t = now / 1000;
     frameCount++;
     if (dt > 0.026) slowFrames++;
-    if (frameCount === 180 && slowFrames > 90 && !degraded) {
+    if (frameCount === 90 && slowFrames > 45 && !degraded) {
       degraded = true; trail = []; sizeCanvas();
     }
 
