@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HisabGuard - Roman Urdu Shop Ledger</title>
+<meta name="description" content="Write shop entries the way you speak. HisabGuard understands Roman Urdu, Urdu and English, then checks every amount with deterministic accounting rules before it touches a balance.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">H</div>
+    <div>
+      <h1>HisabGuard</h1>
+      <p>Roman Urdu shop ledger with deterministic hisaab checks</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="demoBtn" type="button" class="btn btn-ghost">Load demo data</button>
+    <button id="exportBtn" type="button" class="btn btn-ghost">Export CSV</button>
+    <button id="backupBtn" type="button" class="btn btn-ghost">Backup</button>
+    <button id="restoreBtn" type="button" class="btn btn-ghost">Restore</button>
+    <input id="restoreFile" type="file" accept="application/json" class="sr-only" aria-label="Restore backup file">
+    <button id="undoBtn" type="button" class="btn btn-ghost">Undo last entry</button>
+    <button id="clearBtn" type="button" class="btn btn-ghost btn-danger">Clear all</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stats" aria-label="Summary">
+    <div class="stat">
+      <span class="stat-label">Udhaar outstanding</span>
+      <strong id="statOutstanding">Rs 0</strong>
+      <span class="stat-sub" id="statCustomers">0 customers</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Cash in</span>
+      <strong id="statCashIn">Rs 0</strong>
+      <span class="stat-sub">cash sales and repayments</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Cash out</span>
+      <strong id="statCashOut">Rs 0</strong>
+      <span class="stat-sub" id="statNet">net Rs 0</span>
+    </div>
+    <div class="stat stat-alert">
+      <span class="stat-label">Needs review</span>
+      <strong id="statPending">0</strong>
+      <span class="stat-sub">held entries, balances untouched</span>
+    </div>
+  </section>
+
+  <div class="columns">
+    <div class="col-left">
+      <section class="card" aria-labelledby="entryHeading">
+        <h2 id="entryHeading">New entry</h2>
+        <p class="hint">Write it the way you would say it at the counter. Roman Urdu, Urdu script and English can be mixed in one line.</p>
+        <label class="sr-only" for="entryInput">Shop entry</label>
+        <textarea id="entryInput" rows="2" placeholder="Ali ko 2 kilo cheeni udhaar 360"></textarea>
+        <div class="examples" aria-label="Example entries">
+          <button type="button" class="chip">Ali ko 2 kilo cheeni udhaar 360</button>
+          <button type="button" class="chip">Fatima ne 540 wapas diye</button>
+          <button type="button" class="chip">stock mein 20 litre doodh aaya 170 per litre</button>
+          <button type="button" class="chip">Ahmed ko 1 packet chai cash 450</button>
+          <button type="button" class="chip">علی کو 2 کلو چینی ادھار 360</button>
+          <button type="button" class="chip">Bilal ko paanch kilo aata udhaar 700</button>
+        </div>
+        <div id="parsePreview" class="preview" aria-live="polite">
+          <span class="preview-empty">Start typing and the understood entry will appear here before you save it.</span>
+        </div>
+        <button id="recordBtn" type="button" class="btn btn-primary btn-block">Record entry</button>
+        <p id="resultMsg" class="result" aria-live="polite"></p>
+      </section>
+
+      <section class="card" id="reviewCard" aria-labelledby="reviewHeading">
+        <h2 id="reviewHeading">Needs review</h2>
+        <p class="hint">Entries that fail a hisaab check are held here. They do not change any balance or stock until you approve them.</p>
+        <div id="pendingList"><p class="empty">Nothing waiting. Every recorded entry passed its checks.</p></div>
+      </section>
+
+      <section class="card" aria-labelledby="howHeading">
+        <h2 id="howHeading">How the check works</h2>
+        <ol class="how">
+          <li><strong>Understand:</strong> a deterministic parser reads names, items, quantities and amounts in Roman Urdu, Urdu and English.</li>
+          <li><strong>Verify:</strong> quantity x rate must equal the total, stock must cover the sale, a repayment must not exceed what is owed, and duplicates are caught.</li>
+          <li><strong>Hold or apply:</strong> a failed check quarantines the entry for your decision. Nothing is silently corrected and no amount is invented.</li>
+        </ol>
+        <p class="hint">Works fully offline. Your data stays in this browser.</p>
+      </section>
+    </div>
+
+    <div class="col-right">
+      <section class="card" aria-labelledby="booksHeading">
+        <div class="books-head">
+          <h2 id="booksHeading">The books</h2>
+          <label class="search">
+            <span class="sr-only">Search entries and customers</span>
+            <input id="searchInput" type="search" placeholder="Search name or item">
+          </label>
+        </div>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" class="tab active" data-tab="ledger" aria-selected="true">Ledger</button>
+          <button type="button" role="tab" class="tab" data-tab="customers" aria-selected="false">Customers</button>
+          <button type="button" role="tab" class="tab" data-tab="inventory" aria-selected="false">Inventory</button>
+        </div>
+        <div id="tabLedger" class="tab-panel"></div>
+        <div id="tabCustomers" class="tab-panel" hidden></div>
+        <div id="tabInventory" class="tab-panel" hidden></div>
+      </section>
+
+      <section class="card" id="statementCard" hidden aria-labelledby="statementHeading">
+        <div class="books-head">
+          <h2 id="statementHeading">Customer statement</h2>
+          <button id="printBtn" type="button" class="btn btn-ghost">Print</button>
+        </div>
+        <div id="statementBody"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>HisabGuard - built for small shops that keep udhaar in a copy. Language is understood by rules, money is checked by arithmetic.</p>
+</footer>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

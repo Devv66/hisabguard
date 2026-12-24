@@ -1,0 +1,60 @@
+# GenHacks submission pack - HisabGuard
+
+Deadline: 27 Dec 2026, 03:00 PKT. Winners: 6 Jan 2027. Solo entry, Dev Notex.
+Suggested track: Web (the language engine is deterministic by design; see the note under Innovation).
+
+## Project name
+
+HisabGuard - a Roman Urdu shop ledger that catches its own mistakes
+
+## One-line pitch
+
+Write shop entries the way you speak them. HisabGuard understands Roman Urdu, Urdu and English, then checks every amount with deterministic accounting rules before it is allowed to change a balance.
+
+## Description (paste-ready)
+
+Small shops still keep udhaar (customer credit) in a paper copy, and the entries are spoken in Roman Urdu, Urdu and English mixed together. The costly mistakes are always the same: a wrong total, the same entry written twice, a repayment larger than what was owed, stock sold that was never on the shelf.
+
+HisabGuard lets the shopkeeper type the entry exactly as it is spoken - "Ali ko 2 kilo cheeni udhaar 360", "Fatima ne 540 wapas diye", "stock mein 20 litre doodh aaya 170 per litre", or the same in Urdu script. A deterministic parser reads the customer, item, quantity, rate and total, and shows its reading live before anything is saved. Then accounting invariants verify the entry: quantity x rate must equal the stated total, stock must cover the sale, a repayment must not exceed the balance owed, and duplicates are caught. An entry that fails a critical check is quarantined in a review queue with a plain-language reason; it touches no balance and no stock until the shopkeeper approves or rejects it.
+
+There is deliberately no language model deciding amounts, because a model that guesses a total can invent money. Language is handled by rules, money is handled by arithmetic. The result is a complete little book: ledger, customers, inventory with low-stock flags, printable customer statements, CSV export, backup and restore, undo that rebuilds totals from the ledger, and full offline use with data staying in the browser. The engine is covered by 21 automated tests that run the exact code the page ships.
+
+## How it maps to judging
+
+- Innovation (25): a ledger that speaks the shopkeeper's mixed language and treats verification, not data entry, as the product. The quarantine queue - failed entries held with reasons instead of silently saved or silently fixed - is the core idea. Choosing deterministic parsing over an LLM for money is a deliberate, defensible design decision, explained in the app itself.
+- Technical (25): zero-dependency engine shared between browser and Node; Roman Urdu / Urdu script / English parsing including number words, Urdu digits, fractions and word-order variation; invariant checks; state rebuilt by replay on undo; 21 passing tests; localStorage persistence with backup, restore and CSV export.
+- Impact (25): udhaar copies are how millions of small shops actually run. The target user needs no training, no account and no internet, and the failure it prevents - a wrong balance argued over at the counter - is a daily, real cost.
+- Presentation (15): 90-second demo script below; the mistake-catching moment is shown live, not described.
+- Design (10): plain professional shop-counter interface, live parse preview, one clear review queue, works on a phone-width screen.
+
+## Tech stack
+
+HTML, CSS, vanilla JavaScript. No frameworks, no build step, no backend. `core.js` is the engine (parser, checks, ledger), `app.js` is the interface, `tests/core.test.mjs` runs the engine in Node.
+
+## Challenges
+
+- Shop phrasing puts the rate before "per" ("170 per kilo"), number words hide inside quantities ("paanch kilo", "aadha kilo"), and "dozen" is both a word and a unit. Each of these broke the first version and is now covered by a test.
+- Deciding what to do with a failed entry. Auto-correcting invents money; rejecting loses the sale. The quarantine queue with approve / reject was the answer.
+- Keeping totals honest after undo and after restoring a backup: aggregates are rebuilt by replaying the ledger, and id counters are resynchronised on load so entries never collide.
+
+## Demo video script (about 90 seconds)
+
+1. (0:00) "This is the udhaar copy every small shop keeps. The problem is not writing entries. The problem is the mistakes." Show the empty app, click Load demo data.
+2. (0:15) Type: `Ali ko 2 kilo cheeni udhaar 360`. Point at the live preview understanding name, item, quantity and total before saving. Record it. Ali's balance and sugar stock move.
+3. (0:35) Type the mistake: `Ali ko 2 kilo cheeni udhaar 500 per kilo 360`. "Two times five hundred is not three sixty." The entry is held in Needs review with the reason; Ali's balance does not move. Reject it.
+4. (0:55) Type: `Ali ne 500 wapas diye`. Held again: he does not owe that much. Reject. Type the correct repayment and watch the balance settle.
+5. (1:10) Open Customers, open Ali's statement, show print. Show inventory low-stock flag and CSV export.
+6. (1:25) Close: "Language by rules, money by arithmetic. No amount is ever invented. HisabGuard."
+
+Record the screen at a readable zoom, speak over it, keep it under the limit the form asks for. Upload public and paste the link in the form.
+
+## Links to fill in before submitting
+
+- Live app: PENDING (parent to deploy)
+- GitHub repository (public): PENDING (parent to push)
+- Demo video (public): PENDING (parent to record and upload)
+- Screenshots: take from the live app - dashboard with demo data, live parse preview, Needs review queue with a held entry, customer statement.
+
+## Honest limitations (also in the README)
+
+One shop in one browser, no sync or staff accounts yet. Parser vocabulary covers common shop items; unknown items are recorded without stock tracking. Reference prices are typical-shop starting points used only for warnings. These are stated in the app and README rather than hidden.
