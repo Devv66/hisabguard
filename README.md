@@ -47,6 +47,17 @@ There is deliberately no language model deciding amounts. A model that guesses a
 - CSV export, JSON backup and restore
 - Fully offline; data stays in the browser (localStorage), nothing is uploaded
 
+## Motion design
+
+The register behaves like a real book on a desk. The cloth cover tilts in 3D
+under the cursor with travelling gold-foil light and stacked page edges, trust
+seals stamp onto the page, total slips and graph cards lift like paper,
+sections turn in like register pages, the open spread shifts gently with
+scroll, and the held-entry count stamps when it changes. It is a separate
+decorative layer (`motion.css` / `motion.js`) that never touches ledger state,
+uses transform/opacity only, and stands down for `prefers-reduced-motion`,
+coarse pointers and small screens.
+
 ## Tech
 
 Plain HTML, CSS and JavaScript with zero dependencies. The engine (`core.js`) is framework-free and runs identically in the browser and in Node, which is how the 24 tests exercise the exact code the page uses. The catalog of 16 common shop items carries reference prices used only as a sanity warning, never to rewrite an amount.
