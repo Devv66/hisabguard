@@ -21,11 +21,10 @@ There is deliberately no language model deciding amounts, because a model that g
 
 ## How it maps to judging
 
-- Innovation (25): a ledger that speaks the shopkeeper's mixed language and treats verification, not data entry, as the product. The quarantine queue - failed entries held with reasons instead of silently saved or silently fixed - is the core idea. Choosing deterministic parsing over an LLM for money is a deliberate, defensible design decision, explained in the app itself.
+- Creativity (25): a ledger that speaks the shopkeeper's mixed language and treats verification, not data entry, as the product. The quarantine queue - failed entries held with reasons instead of silently saved or silently fixed - is the core idea. Choosing deterministic parsing over an LLM for money is a deliberate, defensible design decision, explained in the app itself.
 - Technical (25): zero-dependency engine shared between browser and Node; Roman Urdu / Urdu script / English parsing including number words, Urdu digits, fractions and word-order variation; invariant checks; state rebuilt by replay on undo; 24 passing tests; localStorage persistence with backup, restore and CSV export.
 - Impact (25): udhaar copies are how millions of small shops actually run. The target user needs no training, no account and no internet, and the failure it prevents - a wrong balance argued over at the counter - is a daily, real cost.
-- Presentation (15): 90-second demo script below; the mistake-catching moment is shown live, not described.
-- Design (10): plain professional shop-counter interface, live parse preview, one clear review queue, works on a phone-width screen.
+- Presentation (25): demo video shows the mistake-catching moment live, not described; the page itself is a plain professional shop-counter interface with live parse preview and one clear review queue, and works on a phone-width screen.
 
 ## Tech stack
 
@@ -39,11 +38,11 @@ HTML, CSS, vanilla JavaScript. No frameworks, no build step, no backend. `core.j
 
 ## Demo video script (about 90 seconds)
 
-1. (0:00) "This is the udhaar copy every small shop keeps. The problem is not writing entries. The problem is the mistakes." Show the empty app, click Load demo data.
-2. (0:15) Type: `Ali ko 2 kilo cheeni udhaar 360`. Point at the live preview understanding name, item, quantity and total before saving. Record it. Ali's balance and sugar stock move.
-3. (0:35) Type the mistake: `Ali ko 2 kilo cheeni udhaar 500 per kilo 360`. "Two times five hundred is not three sixty." The entry is held in Needs review with the reason; Ali's balance does not move. Reject it.
-4. (0:55) Type: `Ali ne 500 wapas diye`. Held again: he does not owe that much. Reject. Type the correct repayment and watch the balance settle.
-5. (1:10) Open Customers, open Ali's statement, show print. Show inventory low-stock flag and CSV export.
+1. (0:00) "This is the udhaar copy every small shop keeps. The problem is not writing entries. The problem is the mistakes." Show the empty app, click Load demo data. Outstanding Rs 860.
+2. (0:15) Type: `Usman ko 2 kilo cheeni udhaar 360`. Point at the live preview understanding name, item, quantity and total before saving. Record it. Usman's balance (360) and sugar stock (48 to 46 kg) move; outstanding Rs 1220. (Usman, not Ali: the Ali cheeni entry is already in the demo seed, so re-recording it is held as a duplicate.)
+3. (0:35) Type the mistake: `Usman ko 2 kilo cheeni udhaar 500 per kilo 360`. "Two times five hundred is not three sixty." The entry is held in Needs review with the reason; Usman's balance does not move. Reject it.
+4. (0:55) Type: `Usman ne 500 wapas diye`. Held again: he owes only 360. Reject. Type `Usman ne 200 wapas diye` and watch his balance settle to 160, outstanding Rs 1020.
+5. (1:10) Open Customers, open Usman's statement, show print. Show inventory and CSV export. Do not claim a low-stock flag: demo inventory has nothing at or below the low threshold, so none will show.
 6. (1:25) Close: "Language by rules, money by arithmetic. No amount is ever invented. HisabGuard."
 
 Record the screen at a readable zoom, speak over it, keep it under the limit the form asks for. Upload public and paste the link in the form.
@@ -52,10 +51,10 @@ Record the screen at a readable zoom, speak over it, keep it under the limit the
 
 - Live app: https://devv66.github.io/hisabguard/
 - GitHub repository (public): https://github.com/Devv66/hisabguard
-- Demo video: https://youtu.be/l8qGCnpAvlQ
+- Demo video: https://youtu.be/LFwqru9aaA0
 - Devpost: https://devpost.com/software/hisabguard
 - Screenshots: take from the live app - dashboard with demo data, live parse preview, Needs review queue with a held entry, customer statement.
 
 ## Honest limitations (also in the README)
 
-One shop in one browser, no sync or staff accounts yet. Parser vocabulary covers common shop items; unknown items are recorded without stock tracking. Reference prices are typical-shop starting points used only for warnings. These are stated in the app and README rather than hidden.
+One shop in one browser, no sync or staff accounts yet. No real shopkeeper has tested it yet; tests are author-run on synthetic entries. Data sits unencrypted in localStorage on that browser. Parser vocabulary covers common shop items; unknown items are recorded without stock tracking. Reference prices are typical-shop starting points used only for warnings. These are stated in the app and README rather than hidden.

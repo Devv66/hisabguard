@@ -1,0 +1,11 @@
+{
+  "name": "hisabguard",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Roman Urdu udhaar ledger for small shops with deterministic hisaab checks.",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node tests/core.test.mjs"
+  }
+}

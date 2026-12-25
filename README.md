@@ -11,7 +11,8 @@ Open `index.html` in any browser. No build step, no account, no internet needed.
 Run the tests with Node:
 
 ```bash
-node tests/core.test.mjs
+npm test
+# 24 passed, 0 failed
 ```
 
 ## What you can write
@@ -73,6 +74,8 @@ Plain HTML, CSS and JavaScript with zero dependencies. The engine (`core.js`) is
 - One shop, one browser: there is no multi-device sync or staff accounts yet.
 - The parser covers common shop vocabulary (16 catalog items plus unknown items recorded without stock tracking). A word it has never seen may need the review queue, by design.
 - Reference prices are starting points for a typical shop; a shop with very different rates will see rate warnings until prices become editable per shop, which is the first item on the roadmap.
+- No real shopkeeper has tested it yet; the 24 tests are author-run on synthetic entries, not field evidence.
+- Data is stored unencrypted in this browser's localStorage, so anyone with access to the same browser profile can read the khata. Use the backup export and a private device profile.
 - Duplicate detection compares type, customer, item, quantity and total, so a genuine repeat purchase is held once for a one-click approval rather than double-counted.
 
 ## Roadmap
@@ -87,3 +90,5 @@ MIT
 
 - Live: https://devv66.github.io/hisabguard/
 - Repository: https://github.com/Devv66/hisabguard
+- Demo video: https://youtu.be/LFwqru9aaA0
+- Devpost: https://devpost.com/software/hisabguard
