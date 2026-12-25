@@ -1,0 +1,164 @@
+/* HisabGuard motion polish — transform/opacity only, butter easing.
+   Loaded after styles.css. Hidden start states are added by polish.js
+   only (below-fold sections), so content is fully visible with no JS,
+   and reduced-motion stands everything down. */
+
+:root { --butter: cubic-bezier(.22, 1, .36, 1); }
+
+/* ---------- Scroll progress (element created by polish.js) ---------- */
+.polish-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60;
+  background: var(--accent); transform: scaleX(0); transform-origin: left center;
+  pointer-events: none;
+}
+
+/* ---------- Page-load staggered reveal (cover + first cards) ---------- */
+@keyframes polishRise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes polishRiseSoft {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.996); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.brand-seal { animation: polishRiseSoft .8s var(--butter) both; transition: transform .5s var(--butter); }
+.brand:hover .brand-seal { transform: rotate(-6deg) scale(1.06); }
+.cover-kicker, .brand h1, .cover-sub, .folio {
+  animation: polishRise .85s var(--butter) both;
+}
+.brand h1 { animation-delay: .08s; }
+.cover-sub { animation-delay: .16s; }
+.folio { animation-delay: .2s; }
+.top-actions .btn-cover { animation: polishRiseSoft .7s var(--butter) both; }
+.top-actions .btn-cover:nth-child(1) { animation-delay: .26s; }
+.top-actions .btn-cover:nth-child(2) { animation-delay: .32s; }
+.top-actions .btn-cover:nth-child(3) { animation-delay: .38s; }
+.top-actions .btn-cover:nth-child(4) { animation-delay: .44s; }
+.top-actions .btn-cover:nth-child(5) { animation-delay: .5s; }
+.top-actions .btn-cover:nth-child(6) { animation-delay: .56s; }
+
+.trust-item { animation: polishRiseSoft .8s var(--butter) both; }
+.trust-item:nth-child(1) { animation-delay: .18s; }
+.trust-item:nth-child(2) { animation-delay: .28s; }
+.trust-item:nth-child(3) { animation-delay: .38s; }
+.trust-seal { transition: transform .45s var(--butter); }
+.trust-item:hover .trust-seal { transform: scale(1.15) rotate(-6deg); }
+
+.total { animation: polishRiseSoft .8s var(--butter) both; }
+.total:nth-child(1) { animation-delay: .24s; }
+.total:nth-child(2) { animation-delay: .33s; }
+.total:nth-child(3) { animation-delay: .42s; }
+.total:nth-child(4) { animation-delay: .51s; }
+.total strong { transition: transform .4s var(--butter); transform-origin: left center; }
+.total:hover strong { transform: translateY(-2px); }
+
+.graph-card { animation: polishRiseSoft .85s var(--butter) both; }
+.graph-card:nth-child(1) { animation-delay: .3s; }
+.graph-card:nth-child(2) { animation-delay: .42s; }
+.graph-card:nth-child(3) { animation-delay: .54s; }
+.graph-card:hover { transform: translateY(-3px); }
+.is-tilting { will-change: transform; }
+
+/* ---------- Scroll reveal (JS-gated hidden state, staggered) ---------- */
+.will-reveal {
+  opacity: 0; transform: translate3d(0, 24px, 0) scale(.996);
+  transition: opacity .9s var(--butter), transform .9s var(--butter);
+  transition-delay: var(--d, 0ms);
+  will-change: opacity, transform;
+  animation: none !important;
+}
+.will-reveal.is-in { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+
+/* ---------- Graph: bars grow in stagger, due bars draw via scaleX ---------- */
+.cash-bar { animation-fill-mode: backwards; transition: transform .4s var(--butter); }
+.cash-col:nth-child(1) .cash-bar { animation-delay: .35s; }
+.cash-col:nth-child(2) .cash-bar { animation-delay: .41s; }
+.cash-col:nth-child(3) .cash-bar { animation-delay: .47s; }
+.cash-col:nth-child(4) .cash-bar { animation-delay: .53s; }
+.cash-col:nth-child(5) .cash-bar { animation-delay: .59s; }
+.cash-col:nth-child(6) .cash-bar { animation-delay: .65s; }
+.cash-col:nth-child(7) .cash-bar { animation-delay: .71s; }
+.cash-col:hover .cash-bar { transform: scaleY(1.04); }
+.due-fill {
+  width: 100%; transform: scaleX(0); transform-origin: left center;
+  transition: transform .9s var(--butter);
+  will-change: transform;
+}
+.due-row { animation: polishRiseSoft .55s var(--butter) both; }
+.due-row:nth-child(2) { animation-delay: .07s; }
+.due-row:nth-child(3) { animation-delay: .14s; }
+.due-row:nth-child(4) { animation-delay: .21s; }
+.due-row:nth-child(5) { animation-delay: .28s; }
+.recovery-fill { transition: stroke-dashoffset 1s var(--butter); }
+
+/* ---------- Tabs / panels / rows switch smoothly ---------- */
+.tab { transition: background .35s var(--butter), color .35s var(--butter), box-shadow .35s var(--butter), transform .3s var(--butter); }
+.tab:hover { transform: translateY(-1px); }
+.tab:active { transform: scale(.96); }
+.tab.active { transform: scale(1.02); }
+.tab-panel:not([hidden]) { animation: polishRiseSoft .5s var(--butter) both; }
+.tab-panel tbody tr { animation: polishRow .45s var(--butter) both; }
+.tab-panel tbody tr:nth-child(2) { animation-delay: .04s; }
+.tab-panel tbody tr:nth-child(3) { animation-delay: .08s; }
+.tab-panel tbody tr:nth-child(4) { animation-delay: .12s; }
+.tab-panel tbody tr:nth-child(5) { animation-delay: .16s; }
+.tab-panel tbody tr:nth-child(6) { animation-delay: .2s; }
+.tab-panel tbody tr:nth-child(7) { animation-delay: .24s; }
+.tab-panel tbody tr:nth-child(8) { animation-delay: .28s; }
+@keyframes polishRow {
+  from { opacity: 0; transform: translate3d(0, 5px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.statement-slip:not([hidden]) { animation: polishRise .6s var(--butter) both; }
+.pending-item { animation: polishRiseSoft .55s var(--butter) both; transition: transform .4s var(--butter), box-shadow .4s var(--butter); }
+.pending-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.result.ok, .result.held { animation: polishRiseSoft .45s var(--butter) both; }
+
+/* ---------- Buttons / chips micro-interactions ---------- */
+.btn, .chip { position: relative; overflow: hidden; }
+.btn::after, .chip::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 55%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .3), transparent);
+  transform: translateX(-180%) skewX(-18deg); pointer-events: none;
+}
+.btn:hover::after, .chip:hover::after {
+  transform: translateX(320%) skewX(-18deg); transition: transform .75s var(--butter);
+}
+.btn:active { transform: translateY(0) scale(.97); transition-duration: .12s; }
+.btn-record:hover { box-shadow: 0 16px 30px -12px rgba(14, 107, 69, .65); }
+.chip:active { transform: scale(.96); }
+.customer-link { transition: color .3s var(--butter), transform .3s var(--butter); display: inline-block; }
+.customer-link:hover { transform: translateX(2px); }
+textarea, input[type="search"] {
+  transition: border-color .3s var(--butter), box-shadow .3s var(--butter), transform .3s var(--butter);
+}
+textarea:focus { transform: translateY(-1px); }
+.parakh { transition: transform .4s var(--butter), box-shadow .4s var(--butter); }
+.parakh:focus-within, .entry-block:focus-within .parakh { box-shadow: var(--shadow-sm); }
+.how li { transition: transform .35s var(--butter); }
+.how li:hover { transform: translateX(3px); }
+
+/* ---------- Mobile: shorter travel, no hover lift ---------- */
+@media (max-width: 760px) {
+  .will-reveal { transform: translate3d(0, 14px, 0); transition-duration: .7s; }
+  .graph-card:hover, .pending-item:hover, .total:hover strong,
+  .customer-link:hover, .how li:hover { transform: none; }
+  .tab.active { transform: none; }
+}
+@media (hover: none) {
+  .graph-card:hover, .pending-item:hover { transform: none; }
+}
+
+/* ---------- Reduced motion: everything visible, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .brand-seal, .cover-kicker, .brand h1, .cover-sub, .folio,
+  .top-actions .btn-cover, .trust-item, .total, .graph-card,
+  .due-row, .tab-panel:not([hidden]), .tab-panel tbody tr,
+  .statement-slip:not([hidden]), .pending-item, .result.ok, .result.held {
+    animation: none !important;
+  }
+  .will-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .due-fill { transition: none !important; }
+  .polish-progress { display: none; }
+  .btn::after, .chip::after { display: none; }
+}

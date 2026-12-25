@@ -96,7 +96,7 @@
     tweenRs($("statCashIn"), s.cashIn);
     tweenRs($("statCashOut"), s.cashOut);
     $("statNet").textContent = "net " + rs(s.netCash) + " - expenses " + rs(s.expenses);
-    $("statPending").textContent = String(s.pendingCount);
+    tweenNum($("statPending"), s.pendingCount);
   }
 
 
@@ -111,9 +111,38 @@
     const start = performance.now(), span = 700;
     function step(now) {
       const t = Math.min(1, (now - start) / span);
-      const eased = 1 - Math.pow(1 - t, 3);
+      const eased = 1 - Math.pow(1 - t, 4);
       el.textContent = rs(Math.round(from + (to - from) * eased));
       if (t < 1 && Number(el.dataset.value) === to) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function tweenNum(el, to) {
+    if (!el) return;
+    const from = Number(el.dataset.value || 0);
+    el.dataset.value = to;
+    if (REDUCED || from === to) { el.textContent = String(to); return; }
+    const start = performance.now(), span = 600;
+    function step(now) {
+      const t = Math.min(1, (now - start) / span);
+      const eased = 1 - Math.pow(1 - t, 4);
+      el.textContent = String(Math.round(from + (to - from) * eased));
+      if (t < 1 && Number(el.dataset.value) === to) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function tweenPct(el, to) {
+    if (!el) return;
+    const from = Number(el.dataset.value || 0);
+    el.dataset.value = to;
+    if (REDUCED || from === to) { el.textContent = to + "%"; return; }
+    const start = performance.now(), span = 950;
+    function step(now) {
+      const t = Math.min(1, (now - start) / span);
+      const eased = 1 - Math.pow(1 - t, 4);
+      el.textContent = Math.round(from + (to - from) * eased) + "%";
+      if (t < 1 && Number(el.dataset.value) === to) requestAnimationFrame(step);
+      else if (t >= 1) el.textContent = to + "%";
     }
     requestAnimationFrame(step);
   }
@@ -168,7 +197,7 @@
     const circumference = 2 * Math.PI * 52;
     ring.style.strokeDasharray = circumference.toFixed(1);
     ring.style.strokeDashoffset = (circumference * (1 - pct / 100)).toFixed(1);
-    $("recoveryPct").textContent = pct + "%";
+    tweenPct($("recoveryPct"), pct);
     $("recoveryNote").textContent = sum.creditGiven > 0
       ? rs(sum.repaid) + " wapas aaya, kul " + rs(sum.creditGiven) +
         " udhaar mein se. Baqaya " + rs(sum.outstanding) + "."
@@ -189,11 +218,12 @@
         Math.round(state.customers[n].balance / maxDue * 100) +
         '"></span></span><strong>' + rs(state.customers[n].balance) +
         "</strong></div>").join("");
-      requestAnimationFrame(() => {
-        top.querySelectorAll(".due-fill").forEach((f) => {
-          f.style.width = f.dataset.w + "%";
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        top.querySelectorAll(".due-fill").forEach((f, i) => {
+          f.style.transitionDelay = (i * 80) + "ms";
+          f.style.transform = "scaleX(" + (Number(f.dataset.w) / 100) + ")";
         });
-      });
+      }));
     }
   }
   function tickGraphClock() {
