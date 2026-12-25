@@ -318,12 +318,25 @@
     if (entry.productId && entry.unitPrice) {
       const ref = catalogItem(entry.productId);
       if (ref && entry.unit === ref.unit) {
+        const ratio = entry.unitPrice / ref.price;
         const deviation = Math.abs(entry.unitPrice - ref.price) / ref.price;
-        if (deviation > 0.35) {
+        if (ratio >= 10 || ratio <= 0.1) {
+          // An extra or missing zero is the classic counter typo. A rate
+          // ten times the usual (or a tenth of it) is held for approval
+          // instead of touching a balance on a warning alone.
+          add("price_deviation_extreme", "critical",
+            `Rate is far from usual: ${entry.unitPrice} per ${ref.unit} against a usual ${ref.price}. This looks like an extra or missing zero. Approve only if the rate is really this.`);
+        } else if (deviation > 0.35) {
           add("price_deviation", "warning",
             `Rate looks unusual: ${entry.unitPrice} per ${ref.unit} against a usual ${ref.price}. Check for a typing mistake.`);
         }
       }
+    }
+    if (entry.total !== null && entry.total !== undefined && entry.total > 1000000) {
+      // No single small-shop entry should move over ten lakh rupees
+      // without the shopkeeper explicitly approving it first.
+      add("absurd_amount", "critical",
+        `Amount ${entry.total} is over Rs 1,000,000 for one entry. Approve only if this is really correct.`);
     }
     if ((entry.type === "credit_sale" || entry.type === "cash_sale") && entry.productId && entry.qty && !unitMismatch) {
       const stock = state.inventory[entry.productId];

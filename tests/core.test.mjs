@@ -241,5 +241,25 @@ test("summary counts udhaar customers, not cash-only names", () => {
   assert.equal(H.summary(s).outstanding, 860);
 });
 
+test("extra-zero rate is quarantined, balance and stock untouched", () => {
+  const s = freshWithStock();
+  const r = H.submit(s, "Ali ko 2 kilo cheeni udhaar 3600");
+  assert.equal(r.status, "pending");
+  assert.ok(r.issues.some((i) => i.code === "price_deviation_extreme" && i.severity === "critical"));
+  assert.equal(s.customers["Ali"], undefined);
+  assert.equal(s.inventory["cheeni"].qty, 50);
+  const r2 = H.submit(s, "Ali ko 2 kilo cheeni udhaar 36");
+  assert.equal(r2.status, "pending");
+  assert.ok(r2.issues.some((i) => i.code === "price_deviation_extreme"));
+});
+
+test("absurd single amount over ten lakh is quarantined even for unknown items", () => {
+  const s = freshWithStock();
+  const r = H.submit(s, "Ali ko 5 kilo unknownitem udhaar 999999999");
+  assert.equal(r.status, "pending");
+  assert.ok(r.issues.some((i) => i.code === "absurd_amount" && i.severity === "critical"));
+  assert.equal(s.customers["Ali"], undefined);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

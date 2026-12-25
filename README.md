@@ -12,7 +12,7 @@ Run the tests with Node:
 
 ```bash
 npm test
-# 24 passed, 0 failed
+# 26 passed, 0 failed
 ```
 
 ## What you can write
@@ -67,14 +67,14 @@ the tab is hidden, auto-degrades on slow devices, and stands down for
 
 ## Tech
 
-Plain HTML, CSS and JavaScript with zero dependencies. The engine (`core.js`) is framework-free and runs identically in the browser and in Node, which is how the 24 tests exercise the exact code the page uses. The catalog of 16 common shop items carries reference prices used only as a sanity warning, never to rewrite an amount.
+Plain HTML, CSS and JavaScript with zero dependencies. The engine (`core.js`) is framework-free and runs identically in the browser and in Node, which is how the 26 tests exercise the exact code the page uses. The catalog of 16 common shop items carries reference prices used only as a sanity warning, never to rewrite an amount.
 
 ## Honest limitations
 
 - One shop, one browser: there is no multi-device sync or staff accounts yet.
 - The parser covers common shop vocabulary (16 catalog items plus unknown items recorded without stock tracking). A word it has never seen may need the review queue, by design.
 - Reference prices are starting points for a typical shop; a shop with very different rates will see rate warnings until prices become editable per shop, which is the first item on the roadmap.
-- No real shopkeeper has tested it yet; the 24 tests are author-run on synthetic entries, not field evidence.
+- No real shopkeeper has tested it yet; the 26 tests are author-run on synthetic entries, not field evidence.
 - Data is stored unencrypted in this browser's localStorage, so anyone with access to the same browser profile can read the khata. Use the backup export and a private device profile.
 - Duplicate detection compares type, customer, item, quantity and total, so a genuine repeat purchase is held once for a one-click approval rather than double-counted.
 
