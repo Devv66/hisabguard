@@ -90,5 +90,5 @@ MIT
 
 - Live: https://devv66.github.io/hisabguard/
 - Repository: https://github.com/Devv66/hisabguard
-- Demo video: https://youtu.be/LFwqru9aaA0
+- Demo video: https://youtu.be/PKpxE7ELj_A
 - Devpost: https://devpost.com/software/hisabguard
